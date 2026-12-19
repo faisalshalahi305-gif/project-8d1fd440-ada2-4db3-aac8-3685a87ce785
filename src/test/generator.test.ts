@@ -1,7 +1,7 @@
 import { describe,it,expect } from 'vitest';
 import { calculate,generateQuestion,validateQuestion,grade,generateBatch } from '@/lib/generator';
 import { kinds,type Rule } from '@/lib/model';
-const rule:Rule={id:'00000000-0000-4000-8000-000000000001',number:1,lesson:1,title:'الإشارات',page:5,content:'الإشارات',example:'-3 × -4 = 12',solution:'إشارتان متشابهتان نتيجتهما موجبة.',kind:'signs',approved:true,book_path:'source/book.pdf'};
+const rule:Rule={id:'00000000-0000-4000-8000-000000000001',number:1,lesson:1,title:'الإشارات',page:5,content:'الإشارات',example:'-3 × -4 = 12',solution:'إشارتان متشابهتان نتيجتهما موجبة.',kind:'signs',approved:true};
 describe('قواعد الاختبارات',()=>{
  it('يحسب العمليات وترتيبها دون تنفيذ نص برمجي',()=>{expect(calculate('(3+4)*2')).toBe(14);expect(calculate('sqrt(144)')).toBe(12);expect(calculate('gcd(18,24)')).toBe(6);expect(()=>calculate('alert(1)')).toThrow();});
  it('يوفر أربعة خيارات مختلفة وإجابة واحدة محسوبة لكل قالب',()=>{for(const kind of kinds.filter(k=>k!=='unsupported'))for(let i=0;i<20;i++){const q=generateQuestion({...rule,kind});expect(validateQuestion(q)).toBe(true);expect(new Set(q.options).size).toBe(4);}});

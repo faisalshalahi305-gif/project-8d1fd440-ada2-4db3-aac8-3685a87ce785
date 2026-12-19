@@ -1,7 +1,7 @@
-import { useMemo } from 'react';
+import { Fragment, useMemo } from 'react';
 import katex from 'katex';
 import 'katex/dist/katex.min.css';
-import { mathToTex, presentQuestion } from '@/lib/math-format';
+import { mathToTex, presentQuestion, splitMathContent } from '@/lib/math-format';
 import type { Question } from '@/lib/model';
 
 export function MathValue({ value, display = false }: { value: string; display?: boolean }) {
@@ -14,16 +14,22 @@ export function MathValue({ value, display = false }: { value: string; display?:
   return <span dir="ltr" className={display ? 'math-display' : 'math-inline'} dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
+export function MathText({ children }: { children: string }) {
+  const parts = useMemo(() => splitMathContent(children), [children]);
+  return <span className="math-text" dir="rtl">{parts.map((part, index) => part.kind === 'math'
+    ? <MathValue key={`${part.value}-${index}`} value={part.value} />
+    : <Fragment key={`${part.value}-${index}`}>{part.value}</Fragment>)}</span>;
+}
+
 export function AnswerMath({ value }: { value: string }) {
-  if (!/^[\d.\-+*/^()a-z,،\s]+$/.test(value)) return <span className="math-text" dir="auto">{value}</span>;
-  return <MathValue value={value} />;
+  return <MathText>{value}</MathText>;
 }
 
 export function QuestionContent({ question, heading = 'h1' }: { question: Pick<Question, 'text' | 'expression'>; heading?: 'h1' | 'h3' }) {
   const presentation = presentQuestion(question);
   const Heading = heading;
   return <div className="question-content">
-    <Heading className="question-prompt" dir="rtl">{presentation.prompt}</Heading>
+    <Heading className="question-prompt" dir="rtl"><MathText>{presentation.prompt}</MathText></Heading>
     <div className="equation-box" aria-label="المعادلة">
       {presentation.expressions.map((expression, index) => <div className="equation-item" key={`${expression.value}-${index}`}>
         {expression.label && <span className="equation-label">{expression.label}</span>}

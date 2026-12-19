@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { ListOrdered } from 'lucide-react';
-import { Shell, useDashboard, Loading, ErrorNotice } from '@/components/training/shared';
+import { Shell, useDashboard, Loading, ErrorNotice, MathText } from '@/components/training/shared';
 import { arabic, metadata } from '@/lib/model';
 
 export const Route = createFileRoute('/rules')({
@@ -16,7 +16,7 @@ function Rules() {
       <div className="panel-title"><ListOrdered /><h2>قواعد الباب الأول <span className="count-badge">{arabic(dashboard.data?.rules.length ?? 0)} قاعدة</span></h2></div>
       {dashboard.isPending ? <Loading /> : dashboard.data?.rules.map(rule => <div className="rule-summary" key={rule.id}>
         <span className="rule-number">{arabic(rule.number)}</span>
-        <div><strong>{rule.title}</strong></div>
+        <div><strong><MathText>{rule.title}</MathText></strong></div>
       </div>)}
     </section>
   </Shell>;

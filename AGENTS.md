@@ -31,7 +31,8 @@ use the editor.
 
 # Project architecture
 - Preserve the imported TanStack Start route structure and source design; migration should not redesign the app.
-- Store source rules, documented arithmetic templates, exam defaults and user attempts in Lovable Cloud; keep the book in private Cloud storage so the source can be read without exposing file bytes publicly.
+- Store the fixed public rules, documented arithmetic templates and user training data in Lovable Cloud; the book, rule editing, PDF processing and AI extraction are intentionally absent.
 - Generate questions with a closed arithmetic grammar and each rule's documented template, never dynamic code execution; verify generated answers before persisting attempts.
-- Render generated question expressions and numeric answers with KaTeX through the shared math formatter, keeping math direction isolated from Arabic prose.
+- Render mathematical expressions and numeric answers with KaTeX through the shared math formatter on every content surface, keeping math direction isolated from Arabic prose.
+- Exam distribution is explicitly entered by the user; require matching rule count, per-rule count and total on both client and server, without automatic rebalancing.
 - Keep visitor sessions anonymous as in the original project and scope every private data operation to the verified session.

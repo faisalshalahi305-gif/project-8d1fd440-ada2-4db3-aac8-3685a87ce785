@@ -1,0 +1,12 @@
+ALTER TABLE public.exam_settings ADD COLUMN rule_count integer, ADD COLUMN questions_per_rule integer;
+ALTER TABLE public.exam_settings ADD CONSTRAINT exam_settings_distribution_check CHECK ((rule_count IS NULL AND questions_per_rule IS NULL) OR (rule_count > 0 AND questions_per_rule > 0 AND question_count = rule_count * questions_per_rule));
+REVOKE ALL ON public.books,public.rule_reviews FROM authenticated;
+REVOKE INSERT,UPDATE,DELETE ON public.book_rules FROM authenticated;
+GRANT SELECT ON public.book_rules TO authenticated;
+DROP POLICY training_files_read ON storage.objects;
+DROP POLICY training_files_insert ON storage.objects;
+DROP POLICY training_files_delete ON storage.objects;
+COMMENT ON TABLE public.books IS 'DEPRECATED: book administration was removed; access revoked';
+COMMENT ON TABLE public.rule_reviews IS 'DEPRECATED: rule administration was removed; access revoked';
+COMMENT ON COLUMN public.book_rules.owner_id IS 'DEPRECATED: fixed public rules are read-only';
+COMMENT ON COLUMN public.book_rules.book_path IS 'DEPRECATED: book storage and display were removed';

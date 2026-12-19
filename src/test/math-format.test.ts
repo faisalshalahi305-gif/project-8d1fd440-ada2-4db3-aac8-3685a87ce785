@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mathToTex, presentQuestion } from '@/lib/math-format';
+import { mathToTex, presentQuestion, splitMathContent } from '@/lib/math-format';
 
 describe('العرض الرياضي', () => {
   it('يعرض الكسر ببسط فوق مقام', () => {
@@ -31,5 +31,17 @@ describe('العرض الرياضي', () => {
     expect(part.expressions.map(item => item.value)).toEqual(['س+2/س=10', 'س²+4/س²']);
     expect(part.prompt).not.toContain('س²');
     expect(mathToTex(part.expressions[1]?.value ?? '')).toContain('\\frac{4}{');
+  });
+  it('يستخرج الكسور والأسس من الحل العربي المختلط', () => {
+    const parts = splitMathContent('مجموع الفرديات = 9^2 = 81. ثم 2/7 + 4/7 = 6/7.');
+    const math = parts.filter(part => part.kind === 'math').map(part => part.value);
+    expect(math).toContain('9^2 = 81');
+    expect(math).toContain('2/7 + 4/7 = 6/7');
+    expect(mathToTex(math[1] ?? '')).toContain('\\frac{2}{7}');
+  });
+  it('يحافظ على النص العربي ولا يرسله إلى محلل الرياضيات', () => {
+    const parts = splitMathContent('الأعداد الصحيحة من 1 إلى 10 موجبة.');
+    expect(parts.filter(part => part.kind === 'text').map(part => part.value).join('')).toContain('الأعداد الصحيحة من ');
+    expect(parts.filter(part => part.kind === 'text').map(part => part.value).join('')).toContain(' إلى ');
   });
 });

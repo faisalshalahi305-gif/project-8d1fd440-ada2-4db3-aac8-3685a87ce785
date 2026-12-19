@@ -36,6 +36,20 @@
       "when": 1797697599775,
       "tag": "0004_seed_chapter_one_rules_and_exam_defaults",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797702151933,
+      "tag": "0005_verify_imported_schema",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797702368101,
+      "tag": "0006_retire_book_administration_and_add_exam_distribution",
+      "breakpoints": true
     }
   ]
 }

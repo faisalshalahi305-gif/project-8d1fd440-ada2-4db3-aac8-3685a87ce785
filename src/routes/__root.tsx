@@ -82,10 +82,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "مِران القدرات" },
+      { title: "منصة إتقان القواعد" },
       { name: "description", content: "مساحتك الشخصية للتدريب على قواعد القدرات الكمية." },
       { name: "author", content: "Lovable" },
-      { property: "og:title", content: "مِران القدرات" },
+      { property: "og:title", content: "منصة إتقان القواعد" },
       { property: "og:description", content: "مساحتك الشخصية للتدريب على قواعد القدرات الكمية." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

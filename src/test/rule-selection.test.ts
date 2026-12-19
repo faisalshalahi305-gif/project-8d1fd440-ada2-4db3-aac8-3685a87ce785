@@ -3,9 +3,9 @@ import { filterRules, selectByRange } from '@/lib/rule-selection';
 import type { Rule } from '@/lib/model';
 
 const rules: Rule[] = [
-  { id: '00000000-0000-4000-8000-000000000001', number: 160, lesson: 6, title: 'الجذور', page: 45, content: 'الجذر التربيعي للعدد 169', example: '√4', solution: '2', kind: 'root', approved: true, book_path: 'source/book.pdf' },
-  { id: '00000000-0000-4000-8000-000000000002', number: 161, lesson: 7, title: 'الفرق بين مربعين', page: 47, content: 'المربعات', example: '4−1', solution: '3', kind: 'difference_squares', approved: true, book_path: 'source/book.pdf' },
-  { id: '00000000-0000-4000-8000-000000000003', number: 169, lesson: 7, title: 'المضاعف المشترك', page: 49, content: 'المضاعفات', example: '2،3', solution: '6', kind: 'lcm', approved: true, book_path: 'source/book.pdf' },
+  { id: '00000000-0000-4000-8000-000000000001', number: 160, lesson: 6, title: 'الجذور', page: 45, content: 'الجذر التربيعي للعدد 169', example: '√4', solution: '2', kind: 'root', approved: true },
+  { id: '00000000-0000-4000-8000-000000000002', number: 161, lesson: 7, title: 'الفرق بين مربعين', page: 47, content: 'المربعات', example: '4−1', solution: '3', kind: 'difference_squares', approved: true },
+  { id: '00000000-0000-4000-8000-000000000003', number: 169, lesson: 7, title: 'المضاعف المشترك', page: 49, content: 'المضاعفات', example: '2،3', solution: '6', kind: 'lcm', approved: true },
 ];
 
 describe('اختيار القواعد', () => {
