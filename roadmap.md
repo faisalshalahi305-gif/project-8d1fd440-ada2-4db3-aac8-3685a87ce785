@@ -4,4 +4,4 @@
 - [x] Remove book/rule administration, PDF and AI extraction and visitor access to book storage; deprecate unused schema safely.
 - [x] Render mathematical text, fractions and powers consistently on every retained surface.
 - [x] Add explicit rule-count, total-question and per-rule settings with matching validation.
-- [ ] Run unit, build, database and browser checks for the complete exam flow.
+- [x] Run unit, build, database and browser checks for the complete exam flow; remove temporary verification data.

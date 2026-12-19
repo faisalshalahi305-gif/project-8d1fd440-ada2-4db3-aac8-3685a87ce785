@@ -1,22 +1,124 @@
 {
   "source": "https://github.com/faisalshalahi305-gif/complete-rules-exam-platform",
   "capabilities": [
-    {"capability":"application code, routes and visual design","source":"GitHub repository","outcome":"migrated the complete TanStack Start application, renamed it منصة إتقان القواعد, and applied only the requested changes","status":"in_progress","next_action":"finish browser verification"},
-    {"capability":"database schema and migrations","source":"drizzle/migrations","outcome":"recreated the training schema in Lovable Cloud, preserved source migration history and added safe retirement/distribution migrations","status":"verified","next_action":"none"},
-    {"capability":"187 chapter-one rules and arithmetic templates","source":"drizzle/migrations/0004_seed_chapter_one_rules_and_exam_defaults.sql","outcome":"imported all 187 public rules and verified every rule has an approved generation template","status":"verified","next_action":"none"},
-    {"capability":"exam defaults and distribution settings","source":"source migrations and training functions","outcome":"added explicit rule count, total questions and per-rule count with client/server equality validation and no automatic rebalancing","status":"in_progress","next_action":"verify valid and invalid settings in the browser"},
-    {"capability":"application record export","source":"no external record export supplied","outcome":"imported bundled reference records; visitor attempts, favorites and settings start fresh","status":"accepted","next_action":"remove temporary verification records"},
-    {"capability":"existing user identities and history","source":"anonymous visitor sessions; no auth export supplied","outcome":"no legacy identities or credentials to import","status":"accepted","next_action":"none"},
-    {"capability":"anonymous visitor sessions and authorization","source":"src/lib/auth.ts and source RLS migrations","outcome":"enabled anonymous sessions and preserved owner-scoped private data","status":"in_progress","next_action":"verify session creation, writes and ownership in the browser"},
-    {"capability":"book and rule administration, book display, PDF processing and AI extraction","source":"/book route, book functions, books table and private book storage","outcome":"removed UI, route, server paths, dependencies and storage policies; revoked book administration access and safely deprecated unused structures","status":"verified","next_action":"none"},
-    {"capability":"uploaded book bytes","source":"no PDF or storage export in repository","outcome":"no book bytes imported or exposed, matching the requested removal","status":"accepted","next_action":"none"},
-    {"capability":"external AI provider","source":"@lovable.dev/ai-gateway used only for book extraction","outcome":"removed extraction call path, generated declarations and dependency; no remaining AI feature","status":"verified","next_action":"none"},
-    {"capability":"public endpoints and callbacks","source":"repository inspection","outcome":"retained training server functions; no separate public HTTP callback detected","status":"in_progress","next_action":"verify retained functions through the exam flow"},
-    {"capability":"webhooks, payments, email and analytics providers","source":"repository inspection","outcome":"none detected","status":"verified","next_action":"none"},
-    {"capability":"schedules and cron jobs","source":"repository inspection","outcome":"no active application schedule detected; retained only platform support files from the source","status":"verified","next_action":"none"},
-    {"capability":"secrets","source":"source environment variable names only","outcome":"no source secrets copied; Cloud public configuration was generated locally","status":"verified","next_action":"none"},
-    {"capability":"cutover","source":"GitHub source and new Lovable Cloud backend","outcome":"application and database run in the migrated project","status":"in_progress","next_action":"complete browser and final build verification"},
-    {"capability":"mathematical notation","source":"shared math formatter and all question/answer surfaces","outcome":"render fractions, powers, roots and mixed Arabic mathematical text through KaTeX throughout the retained application","status":"verified","next_action":"none"},
-    {"capability":"verification","source":"source tests, routes and browser behavior","outcome":"30 unit/integration tests passed and platform typecheck/build is healthy; full browser flow is running","status":"in_progress","next_action":"finish browser checks and remove verification records"}
+    {
+      "capability": "application code, routes and visual design",
+      "source": "GitHub repository",
+      "outcome": "migrated the complete TanStack Start application, renamed it منصة إتقان القواعد, and applied only the requested changes",
+      "status": "verified",
+      "next_action": "none"
+    },
+    {
+      "capability": "database schema and migrations",
+      "source": "drizzle/migrations",
+      "outcome": "recreated the training schema in Lovable Cloud, preserved source migration history and added safe retirement/distribution migrations",
+      "status": "verified",
+      "next_action": "none"
+    },
+    {
+      "capability": "187 chapter-one rules and arithmetic templates",
+      "source": "drizzle/migrations/0004_seed_chapter_one_rules_and_exam_defaults.sql",
+      "outcome": "imported all 187 public rules and verified every rule has an approved generation template",
+      "status": "verified",
+      "next_action": "none"
+    },
+    {
+      "capability": "exam defaults and distribution settings",
+      "source": "source migrations and training functions",
+      "outcome": "added explicit rule count, total questions and per-rule count with client/server equality validation and no automatic rebalancing",
+      "status": "verified",
+      "next_action": "none"
+    },
+    {
+      "capability": "application record export",
+      "source": "no external record export supplied",
+      "outcome": "all bundled reference records imported; no legacy visitor attempts/favorites/settings export supplied; training data starts fresh; temporary verification records removed",
+      "status": "accepted",
+      "next_action": "none"
+    },
+    {
+      "capability": "existing user identities and history",
+      "source": "anonymous visitor sessions; no auth export supplied",
+      "outcome": "no legacy identities or credentials to import",
+      "status": "accepted",
+      "next_action": "none"
+    },
+    {
+      "capability": "anonymous visitor sessions and authorization",
+      "source": "src/lib/auth.ts and source RLS migrations",
+      "outcome": "source anonymous visitor sessions preserved; browser verified private writes and another visitor cannot read a saved attempt",
+      "status": "verified",
+      "next_action": "none"
+    },
+    {
+      "capability": "book and rule administration, book display, PDF processing and AI extraction",
+      "source": "/book route, book functions, books table and private book storage",
+      "outcome": "removed UI, route, server paths, dependencies and storage policies; revoked book administration access and safely deprecated unused structures",
+      "status": "verified",
+      "next_action": "none"
+    },
+    {
+      "capability": "uploaded book bytes",
+      "source": "no PDF or storage export in repository",
+      "outcome": "no book bytes imported or exposed, matching the requested removal",
+      "status": "accepted",
+      "next_action": "none"
+    },
+    {
+      "capability": "external AI provider",
+      "source": "@lovable.dev/ai-gateway used only for book extraction",
+      "outcome": "removed extraction call path, generated declarations and dependency; no remaining AI feature",
+      "status": "verified",
+      "next_action": "none"
+    },
+    {
+      "capability": "public endpoints and callbacks",
+      "source": "repository inspection",
+      "outcome": "retained training server functions; no separate public HTTP callback detected",
+      "status": "verified",
+      "next_action": "none"
+    },
+    {
+      "capability": "webhooks, payments, email and analytics providers",
+      "source": "repository inspection",
+      "outcome": "none detected",
+      "status": "verified",
+      "next_action": "none"
+    },
+    {
+      "capability": "schedules and cron jobs",
+      "source": "repository inspection",
+      "outcome": "no active application schedule detected; retained only platform support files from the source",
+      "status": "verified",
+      "next_action": "none"
+    },
+    {
+      "capability": "secrets",
+      "source": "source environment variable names only",
+      "outcome": "no source secrets copied; Cloud public configuration was generated locally",
+      "status": "verified",
+      "next_action": "none"
+    },
+    {
+      "capability": "cutover",
+      "source": "GitHub source and new Lovable Cloud backend",
+      "outcome": "application and database run in the migrated project",
+      "status": "verified",
+      "next_action": "none"
+    },
+    {
+      "capability": "mathematical notation",
+      "source": "shared math formatter and all question/answer surfaces",
+      "outcome": "render fractions, powers, roots and mixed Arabic mathematical text through KaTeX throughout the retained application",
+      "status": "verified",
+      "next_action": "none"
+    },
+    {
+      "capability": "verification",
+      "source": "source tests, routes and browser behavior",
+      "outcome": "31 unit/integration tests and typecheck passed; browser verified 187-rule dashboard, removed book route, invalid distribution rejection, complete 50-question results/review/favorites/history, custom stacked fractions, mobile layout and cross-session privacy; temporary records removed",
+      "status": "verified",
+      "next_action": "none"
+    }
   ]
 }
