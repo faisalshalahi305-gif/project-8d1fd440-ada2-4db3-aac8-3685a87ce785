@@ -1,0 +1,11 @@
+# Current work
+- [x] Copy the public GitHub source and preserve its interface and structure.
+- [x] Recreate seven application tables and private book storage in a fresh Lovable Cloud database.
+- [x] Seed all 187 approved chapter-one rules with no duplicate numbers.
+- [x] Configure ten exam ranges with 20 questions each and automatic settings for every user.
+- [x] Verify question generation for every rule and all ten exam batches; 11 original tests pass.
+- [x] Add rule selection by range, topic and individual rules.
+- [x] Add the numbered rules directory.
+- [x] Render question math and answers in a clear mobile-safe layout.
+- [ ] Complete browser checks for starting, answering, finishing and reviewing an exam.
+- [x] Skip old users and historical attempts as requested.

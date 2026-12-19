@@ -1,0 +1,6 @@
+CREATE TABLE public.exam_defaults (slot integer PRIMARY KEY CHECK(slot BETWEEN 1 AND 10), first_rule integer NOT NULL DEFAULT 1, last_rule integer NOT NULL DEFAULT 1, question_count integer NOT NULL DEFAULT 20);
+GRANT SELECT ON public.exam_defaults TO authenticated; GRANT ALL ON public.exam_defaults TO service_role; ALTER TABLE public.exam_defaults ENABLE ROW LEVEL SECURITY; CREATE POLICY exam_defaults_read ON public.exam_defaults FOR SELECT TO authenticated USING(true);
+INSERT INTO public.exam_defaults(slot) VALUES (1),(2),(3),(4),(5),(6),(7),(8),(9),(10);
+CREATE FUNCTION public.initialize_training_exams() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$ BEGIN INSERT INTO public.exam_settings(owner_id,slot,first_rule,last_rule,question_count) SELECT NEW.id,slot,first_rule,last_rule,question_count FROM public.exam_defaults ON CONFLICT DO NOTHING; RETURN NEW; END; $$;
+REVOKE EXECUTE ON FUNCTION public.initialize_training_exams() FROM PUBLIC,anon,authenticated;
+CREATE TRIGGER initialize_training_exams AFTER INSERT ON auth.users FOR EACH ROW EXECUTE FUNCTION public.initialize_training_exams();

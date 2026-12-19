@@ -1,0 +1,2 @@
+ALTER TABLE public.book_rules ADD COLUMN template jsonb, ADD COLUMN example_expression text NOT NULL DEFAULT '', ADD COLUMN example_answer double precision;
+CREATE INDEX book_rules_book_page_idx ON public.book_rules(owner_id,book_path,page);

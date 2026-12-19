@@ -1,0 +1,41 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797682428241,
+      "tag": "0000_create_training_replica",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797682590755,
+      "tag": "0001_add_rule_templates",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797682729219,
+      "tag": "0002_prepare_ten_exams",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797697558013,
+      "tag": "0003_apply_imported_training_schema",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797697599775,
+      "tag": "0004_seed_chapter_one_rules_and_exam_defaults",
+      "breakpoints": true
+    }
+  ]
+}
