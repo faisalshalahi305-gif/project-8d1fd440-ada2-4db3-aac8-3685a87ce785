@@ -1,28 +1,28 @@
 import { Fragment, useMemo } from 'react';
 import katex from 'katex';
 import 'katex/dist/katex.min.css';
-import { mathToTex, presentQuestion, splitMathContent } from '@/lib/math-format';
+import { mathToTex, preferFractionAnswers, presentQuestion, splitMathContent } from '@/lib/math-format';
 import type { Question } from '@/lib/model';
 
-export function MathValue({ value, display = false }: { value: string; display?: boolean }) {
-  const html = useMemo(() => katex.renderToString(mathToTex(value), {
+export function MathValue({ value, display = false, preferFractions = false }: { value: string; display?: boolean; preferFractions?: boolean }) {
+  const html = useMemo(() => katex.renderToString(`\\displaystyle ${mathToTex(value, preferFractions)}`, {
     displayMode: display,
     throwOnError: false,
     strict: false,
     output: 'htmlAndMathml',
-  }), [value, display]);
+  }), [value, display, preferFractions]);
   return <span dir="ltr" className={display ? 'math-display' : 'math-inline'} dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
-export function MathText({ children }: { children: string }) {
+export function MathText({ children, displayMath = false, preferFractions = false }: { children: string; displayMath?: boolean; preferFractions?: boolean }) {
   const parts = useMemo(() => splitMathContent(children), [children]);
   return <span className="math-text" dir="rtl">{parts.map((part, index) => part.kind === 'math'
-    ? <MathValue key={`${part.value}-${index}`} value={part.value} />
+    ? <MathValue key={`${part.value}-${index}`} value={part.value} display={displayMath} preferFractions={preferFractions} />
     : <Fragment key={`${part.value}-${index}`}>{part.value}</Fragment>)}</span>;
 }
 
-export function AnswerMath({ value }: { value: string }) {
-  return <MathText>{value}</MathText>;
+export function AnswerMath({ value, question }: { value: string; question?: Pick<Question, 'text' | 'expression' | 'ruleTitle'> }) {
+  return <span className="answer-math"><MathText preferFractions={question ? preferFractionAnswers(question) : false}>{value}</MathText></span>;
 }
 
 export function QuestionContent({ question, heading = 'h1' }: { question: Pick<Question, 'text' | 'expression'>; heading?: 'h1' | 'h3' }) {

@@ -4,7 +4,8 @@ type Token = { value: string; kind: 'number' | 'arabic' | 'word' | 'symbol' };
 
 function tokenize(input: string): Token[] {
   const superscriptDigits: Record<string, string> = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9' };
-  const normalized = input
+  const normalized = latinDigits(input)
+    .replace(/(\d+(?:\.\d+)?)[eE]([+-]?\d+)/g, '($1×10^($2))')
     .replace(/[−–]/g, '-')
     .replace(/([⁰¹²³⁴⁵⁶⁷⁸⁹]+)√\s*(\([^)]*\)|[0-9\u0600-\u06FF.]+)/g, (_, digits: string, radicand: string) => `nthroot(${[...digits].map(digit => superscriptDigits[digit]).join('')},${radicand})`)
     .replace(/⁻([⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g, (_, digits: string) => `^(-${[...digits].map(digit => superscriptDigits[digit]).join('')})`)
@@ -32,11 +33,18 @@ function tokenize(input: string): Token[] {
 
 class TexParser {
   private position = 0;
-  constructor(private readonly tokens: Token[]) {}
+  constructor(private readonly tokens: Token[], private readonly preferFractions = false) {}
 
   parse() {
-    const result = this.expression(0);
-    if (this.position !== this.tokens.length) throw new Error('صيغة رياضية غير مكتملة');
+    let result = this.expression(0);
+    while (this.position < this.tokens.length) {
+      if ([')', ']', '}', '+', '-', '*', '×', '·', '/', '÷', '=', '<', '>', '≤', '≥', '≈', ',', '،'].includes(this.tokens[this.position]?.value ?? '')) {
+        const token = this.take().value;
+        const operators: Record<string, string> = { '*': '\\times', '×': '\\times', '·': '\\times', '/': '\\div', '÷': '\\div', '≤': '\\leq', '≥': '\\geq', '≈': '\\approx' };
+        result += ` ${operators[token] ?? token}`;
+      }
+      else result += `\\quad ${this.expression(0)}`;
+    }
     return result;
   }
 
@@ -67,6 +75,11 @@ class TexParser {
             : ['*', '×', '·', '/', '÷'].includes(token.value) || implicit ? 20 : 0;
       if ((!explicit && !implicit) || precedence < minPrecedence) break;
       if (explicit) this.take();
+      if (explicit && (!this.peek() || [')', ']', '}'].includes(this.tokens[this.position]?.value ?? ''))) {
+        const operators: Record<string, string> = { '*': '\\times', '×': '\\times', '·': '\\times', '/': '\\div', '÷': '\\div', '≤': '\\leq', '≥': '\\geq', '≈': '\\approx' };
+        left += ` ${operators[token.value] ?? token.value}`;
+        break;
+      }
       const right = this.expression(precedence + 1);
       if (token.value === '/') left = `\\frac{${left}}{${right}}`;
       else if (token.value === '÷') left = `${left} \\div ${right}`;
@@ -108,6 +121,10 @@ class TexParser {
     const token = this.take();
     if (token.kind === 'number') {
       if (this.peek('%')) { this.take('%'); return `${token.value}\\%`; }
+      if (this.preferFractions && token.value.includes('.')) {
+        const fraction = decimalFraction(token.value);
+        if (fraction) return `\\frac{${fraction.numerator}}{${fraction.denominator}}`;
+      }
       return token.value;
     }
     if (token.kind === 'arabic') return `\\text{${token.value}}`;
@@ -135,7 +152,10 @@ class TexParser {
   private fn(name: string): string {
     const lower = name.toLowerCase();
     const known = ['sqrt', 'cbrt', 'nthroot', 'abs', 'floor', 'ceil', 'round', 'gcd', 'lcm', 'mod', 'max', 'min', 'compare'];
-    if (!known.includes(lower)) throw new Error('دالة رياضية غير مدعومة');
+    if (!known.includes(lower)) {
+      if (name.length === 1) return name;
+      throw new Error('دالة رياضية غير مدعومة');
+    }
     this.take('(');
     const args: string[] = [];
     if (!this.peek(')')) {
@@ -160,8 +180,30 @@ function fallbackTex(input: string) {
   return `\\text{${input.replace(/[{}\\]/g, '').replace(/%/g, '\\%').replace(/#/g, '\\#').replace(/&/g, '\\&').replace(/_/g, '\\_')}}`;
 }
 
-export function mathToTex(input: string) {
-  try { return new TexParser(tokenize(input.trim())).parse(); }
+/** Recover a short rational from the generator's eight-decimal rounding, for display only. */
+export function decimalFraction(input: string): { numerator: number; denominator: number } | undefined {
+  const number = Number(latinDigits(input));
+  if (!Number.isFinite(number) || Number.isInteger(number)) return undefined;
+  const absolute = Math.abs(number);
+  for (let denominator = 2; denominator <= 10000; denominator += 1) {
+    const numerator = Math.round(absolute * denominator);
+    if (Number.isSafeInteger(numerator) && Math.abs(numerator / denominator - absolute) <= 5.01e-9) {
+      return { numerator: Math.sign(number) * numerator, denominator };
+    }
+  }
+  return undefined;
+}
+
+export function preferFractionAnswers(question: Pick<Question, 'text' | 'expression'> & { ruleTitle?: string }) {
+  return question.expression.includes('/') && !/عشري|عشرية|الفاصل/.test(`${question.text} ${question.ruleTitle ?? ''}`);
+}
+
+export function mathToTex(input: string, preferFractions = false) {
+  const trimmed = input.trim();
+  const tex = trimmed.match(/^(?:\$\$([\s\S]+)\$\$|\$([^$]+)\$|\\\(([\s\S]+)\\\)|\\\[([\s\S]+)\\\])$/);
+  if (tex) return tex[1] ?? tex[2] ?? tex[3] ?? tex[4] ?? '';
+  if (/\\(?:frac|sqrt|left|right|times|div|text|cdot|leq|geq|begin)\b/.test(trimmed)) return trimmed;
+  try { return new TexParser(tokenize(trimmed), preferFractions).parse(); }
   catch { return fallbackTex(input); }
 }
 
@@ -209,6 +251,11 @@ export function presentQuestion(question: Pick<Question, 'text' | 'expression'>)
   if (match?.[1] && match[2]) {
     return { prompt: clean(text.replace(match[1], '').replace(match[2], '')), expressions: [{ value: clean(match[1]) }, { value: clean(match[2]) }] };
   }
+  match = text.match(/^(أوجد|احسب)\s+(.+?)[.؟]?$/);
+  if (match?.[1] && match[2] && /^[\d٠-٩(\[√∛+\-−]|^(?:sqrt|cbrt|abs)\(/.test(match[2])) {
+    const expression = clean(match[2]);
+    if (!/[\u0621-\u064A]{2,}/.test(expression)) return { prompt: match[1], expressions: [{ value: expression }] };
+  }
   match = text.match(/:\s*([^.؟]+)[.؟]?$/);
   if (match?.[1] && /\d/.test(match[1])) return { prompt: clean(text.replace(match[1], '')), expressions: [{ value: clean(match[1]) }] };
   return { prompt: text, expressions: [{ value: question.expression }] };
@@ -230,7 +277,7 @@ function isDigit(value: string | undefined) {
 }
 
 function isArabicLetter(value: string | undefined) {
-  return Boolean(value && /[\u0600-\u06FF]/.test(value));
+  return Boolean(value && /\p{Letter}/u.test(value) && /\p{Script=Arabic}/u.test(value));
 }
 
 function nextNonSpace(input: string, index: number) {
@@ -250,8 +297,9 @@ function beginsMath(input: string, index: number): boolean {
   const rest = input.slice(index);
   if (isDigit(char) || ['√', '∛', '|'].includes(char ?? '') || (['⁰', '¹', '²', '³', '⁴', '⁵', '⁶', '⁷', '⁸', '⁹'].includes(char ?? '') && nextNonSpace(input, index + 1) === '√')) return true;
   if (mathFunctions.test(rest)) return true;
-  if (char === '(') return /^\([^)]*\d/.test(rest) || /^\([\u0600-\u06FF][^)]*[+\-*/^²³⁻−–]/.test(rest);
-  if (['+', '-'].includes(char ?? '')) return isDigit(nextNonSpace(input, index + 1)) || nextNonSpace(input, index + 1) === '(';
+  if (char === '(' || char === '[' || char === '{') return /^[([{][^\])}]*[0-9٠-٩]/.test(rest) || /^[([{][\u0600-\u06FFa-z][^\])}]*[+\-*/^²³⁻−–]/i.test(rest);
+  if (['+', '-', '−', '–'].includes(char ?? '')) return isDigit(nextNonSpace(input, index + 1)) || nextNonSpace(input, index + 1) === '(';
+  if (/[a-z]/i.test(char ?? '') && !/[a-z]/i.test(input[index - 1] ?? '') && !/[a-z]/i.test(input[index + 1] ?? '')) return true;
   if (isArabicLetter(char) && !isArabicLetter(input[index - 1])) {
     const next = nextNonSpace(input, index + 1);
     return Boolean(next && mathOperators.includes(next));
@@ -260,6 +308,7 @@ function beginsMath(input: string, index: number): boolean {
 }
 
 function continuesArabicVariable(input: string, index: number): boolean {
+  if (isArabicLetter(input[index + 1]) || isArabicLetter(input[index - 1])) return false;
   const previous = input[index - 1];
   const previousOperator = previousNonSpace(input, index - 1);
   const next = nextNonSpace(input, index + 1);
@@ -278,6 +327,14 @@ export function splitMathContent(input: string): MathContentPart[] {
   };
 
   while (index < input.length) {
+    const delimited = input.slice(index).match(/^(?:\$\$[\s\S]+?\$\$|\$[^$\n]+\$|\\\([\s\S]+?\\\)|\\\[[\s\S]+?\\\])/);
+    if (delimited) {
+      pushText(index);
+      parts.push({ kind: 'math', value: delimited[0] });
+      index += delimited[0].length;
+      textStart = index;
+      continue;
+    }
     if (!beginsMath(input, index)) { index += 1; continue; }
     pushText(index);
     let cursor = index;
@@ -292,6 +349,7 @@ export function splitMathContent(input: string): MathContentPart[] {
         while (/\s/.test(input[lookahead] ?? '')) lookahead += 1;
         const next = input[lookahead];
         if (isDigit(next) || (next && mathSymbols.has(next)) || (next === '.' && input[lookahead + 1] === '.') || mathFunctions.test(input.slice(lookahead))
+          || (/[a-z]/i.test(next ?? '') && !/[a-z]/i.test(input[lookahead + 1] ?? ''))
           || (isArabicLetter(next) && continuesArabicVariable(input, lookahead))) {
           cursor = lookahead;
           continue;
@@ -302,7 +360,7 @@ export function splitMathContent(input: string): MathContentPart[] {
     let end = cursor;
     while (end > index && /[\s.,،؛:؟!]/.test(input[end - 1] ?? '')) end -= 1;
     const value = input.slice(index, end);
-    if (/\d/.test(latinDigits(value)) || /[√∛⁻⁰¹²³⁴⁵⁶⁷⁸⁹]/.test(value) || /[+\-*/^=<>×÷]/.test(value)) {
+    if (/\d/.test(latinDigits(value)) || /^[a-z]$/i.test(value) || /[√∛⁻⁰¹²³⁴⁵⁶⁷⁸⁹]/.test(value) || /[+\-*/^=<>×÷]/.test(value)) {
       parts.push({ kind: 'math', value: latinDigits(value) });
     } else {
       parts.push({ kind: 'text', value });

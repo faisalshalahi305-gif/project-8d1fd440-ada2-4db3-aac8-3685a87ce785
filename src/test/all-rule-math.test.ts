@@ -12,6 +12,7 @@ function expectRenderableMath(text: string) {
   for (const part of splitMathContent(text)) {
     if (part.kind !== 'math') continue;
     const tex = mathToTex(part.value);
+    expect(tex).not.toBe(`\\text{${part.value}}`);
     if (part.value.includes('/')) expect(tex).toContain('\\frac');
     if (/\^|²|³|¹|⁴/.test(part.value)) expect(tex).toContain('^{');
   }
@@ -32,6 +33,7 @@ describe('التنسيق الرياضي لجميع القواعد', () => {
       const question = generateQuestion(rule);
       expectRenderableMath(question.text);
       expectRenderableMath(question.expression);
+      question.options.forEach(expectRenderableMath);
       expectRenderableMath(question.solution);
     }
   });

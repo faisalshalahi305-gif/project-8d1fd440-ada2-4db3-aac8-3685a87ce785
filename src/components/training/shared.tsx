@@ -7,6 +7,7 @@ import type { ReactNode } from 'react';
 import { AnswerMath, MathText, QuestionContent } from './MathContent';
 import { getDashboard, getFavorites, toggleFavorite } from '@/lib/training.functions';
 import { arabic, type Question } from '@/lib/model';
+import { preferFractionAnswers } from '@/lib/math-format';
 
 export { MathText } from './MathContent';
 
@@ -100,13 +101,13 @@ export function QuestionReview({ question, answer, attemptId }: { question: Ques
     <div className="row-between"><span className="tag">القاعدة {arabic(question.ruleNumber)} · {question.ruleTitle}</span><FavoriteButton question={question} {...(attemptId ? { attemptId } : {})} /></div>
     <QuestionContent question={question} heading="h3" />
     <div className="review-options">{question.options.map((option, index) => <div key={index} className={index === question.correct ? 'correct-option' : index === answer ? 'wrong-option' : ''}>
-      <span>{['أ', 'ب', 'ج', 'د'][index]}</span><AnswerMath value={option} />{index === question.correct && <Check size={16} />}
+      <span>{['أ', 'ب', 'ج', 'د'][index]}</span><AnswerMath value={option} question={question} />{index === question.correct && <Check size={16} />}
     </div>)}</div>
-    {answer !== undefined && <p>إجابتك: <MathText>{question.options[answer] ?? 'لم تجب'}</MathText> · الإجابة الصحيحة: <MathText>{question.options[question.correct] ?? ''}</MathText></p>}
+    {answer !== undefined && <p>إجابتك: <AnswerMath value={question.options[answer] ?? 'لم تجب'} question={question} /> · الإجابة الصحيحة: <AnswerMath value={question.options[question.correct] ?? ''} question={question} /></p>}
     <details><summary>عرض طريقة الحل والمثال الموثق</summary><div className="solution">
-      <strong>تطبيق خطوات القاعدة على السؤال</strong><p><MathText>{question.solution}</MathText></p>
-      <strong>طريقة الحل الموثقة · صفحة {arabic(question.page)}</strong><p><MathText>{question.sourceMethod}</MathText></p>
-      <strong>المثال الموثق</strong><p><MathText>{question.original}</MathText></p>
+      <strong>تطبيق خطوات القاعدة على السؤال</strong><p><MathText displayMath preferFractions={preferFractionAnswers(question)}>{question.solution}</MathText></p>
+      <strong>طريقة الحل الموثقة · صفحة {arabic(question.page)}</strong><p><MathText displayMath>{question.sourceMethod}</MathText></p>
+      <strong>المثال الموثق</strong><p><MathText displayMath>{question.original}</MathText></p>
     </div></details>
   </article>;
 }
